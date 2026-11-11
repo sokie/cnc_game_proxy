@@ -15,6 +15,7 @@ found in the LICENSE file in the root directory of this source tree.
 #include "GameVersion.h"
 #include "patch/RA3/PatchSSL.hpp"
 #include "patch/RA3/PatchAuthKey.hpp"
+#include "patch/RA3/PatchIntegrity.hpp"
 #include "patch/RA3/RA3BNDelegate.hpp"
 #include "patch/RA3/ProxySSL.h"
 
@@ -896,6 +897,11 @@ DWORD WINAPI Main(LPVOID lpReserved) {
         if (!authKeyPatch->Patch()) {
             BOOST_LOG_TRIVIAL(error) << "Failed to patch AuthKey.";
         }
+    }
+
+    // The game summed its code before these patches. Without new sums it desyncs from unpatched players.
+    if (!PatchIntegrity::GetInstance().Rebase()) {
+        BOOST_LOG_TRIVIAL(error) << "Failed to update the code checksums.";
     }
 
     bool delegating = false;
